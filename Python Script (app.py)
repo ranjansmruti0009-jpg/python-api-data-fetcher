@@ -1,0 +1,109 @@
+import requests
+from typing import List, Dict
+class APIDataFetcher:
+"""
+ A professional API data fetching application.
+ Fetches user data from a public API and provides
+ search and filtering functionality.
+ """
+BASE_URL = "https://jsonplaceholder.typicode.com/users"
+def __init__(self):
+self.users = []
+def fetch_data(self) -> None:
+"""
+ Fetch data from API.
+ """
+print("\nFetching data from API...")
+try:
+response = requests.get(self.BASE_URL, timeout=10)
+response.raise_for_status()
+self.users = response.json()
+print(f"Successfully fetched {len(self.users)} records.\n")
+except requests.exceptions.Timeout:
+print("Error: Request timed out.")
+except requests.exceptions.ConnectionError:
+print("Error: Internet connection issue.")
+except requests.exceptions.HTTPError as error:
+print(f"HTTP Error: {error}")
+except requests.exceptions.RequestException as error:
+print(f"Request Error: {error}")
+def display_users(self, users: List[Dict]) -> None:
+"""
+ Display user data in formatted style.
+ """
+if not users:
+print("No users found.\n")
+return
+print("=" * 80)
+print(f"{'ID':<5} {'NAME':<25} {'EMAIL':<30} {'CITY'}")
+print("=" * 80)
+for user in users:
+print(
+f"{user['id']:<5} "
+f"{user['name']:<25} "
+f"{user['email']:<30} "
+f"{user['address']['city']}"
+)
+print("=" * 80)
+print()
+def search_user(self, keyword: str) -> List[Dict]:
+"""
+ Search users by name or email.
+ """
+keyword = keyword.lower()
+filtered_users = [
+user for user in self.users
+if keyword in user['name'].lower()
+or keyword in user['email'].lower()
+]
+return filtered_users
+def filter_by_city(self, city: str) -> List[Dict]:
+"""
+ Filter users by city.
+ """
+city = city.lower()
+filtered_users = [
+user for user in self.users
+if city in user['address']['city'].lower()
+]
+return filtered_users
+def run(self) -> None:
+"""
+ Run application menu.
+ """
+self.fetch_data()
+if not self.users:
+print("Application closed due to data fetch failure.")
+return
+while True:
+print("\n========== API DATA FETCHER ==========")
+print("1. Display All Users")
+print("2. Search User")
+print("3. Filter Users by City")
+print("4. Exit")
+choice = input("Enter your choice: ").strip()
+if choice == "1":
+self.display_users(self.users)
+elif choice == "2":
+keyword = input("Enter name or email to search: ").strip()
+if not keyword:
+print("Search keyword cannot be empty.")
+continue
+results = self.search_user(keyword)
+self.display_users(results)
+elif choice == "3":
+city = input("Enter city name: ").strip()
+if not city:
+print("City name cannot be empty.")
+continue
+results = self.filter_by_city(city)
+self.display_users(results)
+elif choice == "4":
+print("\nExiting application...")
+print("Thank you for using API Data Fetcher.")
+break
+else:
+print("Invalid choice. Please try again.")
+if __name__ == "__main__":
+app = APIDataFetcher()
+app.run()
